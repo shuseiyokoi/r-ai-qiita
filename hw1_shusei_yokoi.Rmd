@@ -1,0 +1,356 @@
+---
+title: "DSCI 510 Homework Week 1 を R で書き直す"
+output:
+  pdf_document:
+    toc: true
+  html_document:
+    toc: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(comment = "")
+```
+
+## はじめに
+
+USC の DSCI 510（Spring 2026）Homework Week 1 は、Python と Jupyter Notebook で 3 つの小さなプログラムを書く課題です。
+
+1. Hello, world!
+2. 華氏 → 摂氏の温度変換
+3. 摂氏 → 華氏の温度変換（自分で書く）
+4. （任意）チャレンジ：いろいろな書式の入力を受け付ける双方向の温度変換
+5. （任意）チャレンジプラス：`sixty eight °F` のような英単語の数値も受け付ける
+
+最後に、課題の範囲外として、作った温度変換を R の組み込みデータ `airquality` に使ったデータ分析を加えています。
+
+この記事では、Python で書いた解答をすべて **R（base R のみ）** で書き直します。
+元の課題はキーボード入力（`input()`）を使いますが、R Markdown は knit 中に入力を待てないため、入力は関数の引数として渡します。
+
+## プログラム1：Hello, world!
+
+定番の一行プログラムです。
+
+```{r hello}
+cat("Hello, world!\n")
+```
+
+- Python の `print()` は引数を空白区切りで出力し、最後に改行します。R で同じ動きをするのは `cat()` で、改行は `"\n"` として明示します。
+- R の `print()` は `[1] "Hello, world!"` のように、ベクトルの添字と引用符つきで表示します。
+- 引用符で囲んだ文字列はそのままの文字として扱われます。`"name"` は文字列、`name` は変数です。
+
+```{r hello-name}
+name <- "Tommy Trojan"  # 変数 name に Tommy Trojan を代入
+cat("Hello", "name", "\n")  # Hello name
+cat("Hello", name, "\n")    # Hello Tommy Trojan
+```
+
+## プログラム2：華氏 → 摂氏
+
+元の Python コードは次のとおりです。
+
+```python
+print("Enter temperature in Fahrenheit:")
+temp_f = float(input())
+temp_c = (temp_f - 32) * 5 / 9
+print(temp_f, "degrees Fahrenheit =", temp_c, "degrees Celsius")
+```
+
+R で対話的に書くとこうなります（RStudio のコンソールでは動きますが、knit 中は入力を待てないので `eval=FALSE` にしています）。
+
+```{r f-to-c-interactive, eval=FALSE}
+cat("Enter temperature in Fahrenheit:\n")
+temp_f <- as.numeric(readline())
+temp_c <- (temp_f - 32) * 5 / 9
+cat(temp_f, "degrees Fahrenheit =", temp_c, "degrees Celsius\n")
+```
+
+knit できるように、入力を引数で受け取る関数にします。Python の float 表示（`68.0`）に合わせるため、`format(x, nsmall = 1)` を使っています。
+
+```{r f-to-c}
+f_to_c <- function(temp_f) {
+  temp_c <- (temp_f - 32) * 5 / 9
+  cat(format(temp_f, nsmall = 1), "degrees Fahrenheit =",
+      format(temp_c, nsmall = 1), "degrees Celsius\n")
+}
+
+f_to_c(68)
+```
+
+- `input()` → `readline()`：キーボードから文字列を 1 行読み込みます。
+- `float()` → `as.numeric()`：文字列を数値に変換し、計算に使えるようにします。
+- 代入（R では `<-`）は、まず右辺を計算し、その結果を左辺の変数に入れます。数学の等号ではありません。等しいかどうかの比較は `==` です。
+
+## プログラム3：摂氏 → 華氏 [10点]
+
+プログラム2を逆向きにしたものです。
+
+```{r c-to-f}
+c_to_f <- function(temp_c) {
+  temp_f <- temp_c * 9 / 5 + 32
+  cat(format(temp_c, nsmall = 1), "degrees Celsius =",
+      format(temp_f, nsmall = 1), "degrees Fahrenheit\n")
+}
+
+c_to_f(20)
+c_to_f(-10)
+```
+
+## チャレンジ：双方向の柔軟な変換 [+3点]
+
+`68°F`、`68℉`、`68F`、`68 F`、`68 degrees Fahrenheit`、`36`、`-10°C`、`−10℃` のような入力を受け付け、どちらの方向にも変換します。注意点は 2 つです。
+
+- `68°F`（`°` + `F`）と `68℉`（1 文字の U+2109）は見た目が似ていても別の文字です。
+- マイナス記号も、ASCII の `-` と Unicode の `−`（U+2212）の両方がありえます。
+
+方針は「まず入力を正規化し、末尾の単位（`c` / `f`）と数値部分に分ける」です。
+
+```{r challenge-parse}
+# 入力を "数値 単位" の形にそろえる
+normalize_input <- function(s) {
+  s <- tolower(s)
+  s <- gsub("[−–—－]", "-", s)  # − – — － を ASCII の - に
+  s <- gsub("℃", " c", s)                      # ℃
+  s <- gsub("℉", " f", s)                      # ℉
+  s <- gsub("[°º]", " ", s)               # ° º
+  s <- gsub("\\bdegrees?\\b", " ", s, perl = TRUE)
+  s <- gsub("celsius|centigrade", " c", s)
+  s <- gsub("fahrenheit", " f", s)
+  s <- gsub("([0-9])([cf])\\b", "\\1 \\2", s, perl = TRUE)  # 68f -> 68 f
+  trimws(gsub("\\s+", " ", s))
+}
+
+# 数値部分の解釈（チャレンジプラスで差し替えます）
+parse_number <- function(x) {
+  if (grepl("^[-+]?[0-9]+(\\.[0-9]+)?$", x)) as.numeric(x) else NA_real_
+}
+
+# list(value = 数値, unit = "C" / "F" / NA) を返す
+parse_temperature <- function(s) {
+  tokens <- strsplit(normalize_input(s), " ", fixed = TRUE)[[1]]
+  unit <- NA_character_
+  if (length(tokens) > 0 && tail(tokens, 1) %in% c("c", "f")) {
+    unit <- toupper(tail(tokens, 1))
+    tokens <- head(tokens, -1)
+  }
+  list(value = parse_number(paste(tokens, collapse = " ")), unit = unit)
+}
+```
+
+変換と出力の部分です。単位がない場合（`36` など）はどちらの意味か分からないので、両方向の結果を表示します。温度として読めない入力（`unknown` など）には、入力例を添えたメッセージを返します。
+
+```{r challenge-convert}
+fmt <- function(x) format(round(x, 1), nsmall = 1)
+
+convert_temperature <- function(s) {
+  p <- parse_temperature(s)
+  label <- format(paste0('"', s, '"'), width = 32)
+  if (is.na(p$value)) {
+    msg <- "温度として解釈できません（例: 68°F, -10℃, sixty eight °F）"
+  } else if (is.na(p$unit)) {
+    msg <- sprintf("単位がありません: %s °C = %s °F / %s °F = %s °C",
+                   fmt(p$value), fmt(p$value * 9 / 5 + 32),
+                   fmt(p$value), fmt((p$value - 32) * 5 / 9))
+  } else if (p$unit == "C") {
+    msg <- sprintf("%s °C = %s °F", fmt(p$value), fmt(p$value * 9 / 5 + 32))
+  } else {
+    msg <- sprintf("%s °F = %s °C", fmt(p$value), fmt((p$value - 32) * 5 / 9))
+  }
+  cat(label, "→", msg, "\n")
+}
+
+inputs <- c("68°F", "68℉", "68F", "68 F", "68 degrees Fahrenheit", "68 f",
+            "36", "-10°C", "−10℃", "unknown")
+invisible(lapply(inputs, convert_temperature))
+```
+
+## チャレンジプラス：英単語の数値変換 [+3+2点]
+
+`sixty eight °F`、`hundred and five °F`、`minus ten °C`、`negative ten℃` のように、数値が英単語で書かれた入力にも対応します。
+
+Python 版ではリストの添字を前後に見比べて桁を組み立てていましたが、R 版では **単語を左から読み、値を足したり掛けたりしていく** 素直な方法にしました。
+
+- `one`〜`nineteen`、`twenty`〜`ninety`：現在の値に足す
+- `hundred`：現在の値を 100 倍する（前に何もなければ 100）
+- `thousand`：ここまでの値を 1000 倍して確定する
+- `and`：無視する
+- `minus` / `negative`：符号を反転する
+- `point`：それ以降を小数点以下の桁として読む
+
+```{r words-to-number}
+words_to_number <- function(x) {
+  small <- c(zero = 0, one = 1, two = 2, three = 3, four = 4, five = 5,
+             six = 6, seven = 7, eight = 8, nine = 9, ten = 10,
+             eleven = 11, twelve = 12, thirteen = 13, fourteen = 14,
+             fifteen = 15, sixteen = 16, seventeen = 17, eighteen = 18,
+             nineteen = 19)
+  tens <- c(twenty = 20, thirty = 30, forty = 40, fifty = 50,
+            sixty = 60, seventy = 70, eighty = 80, ninety = 90)
+
+  tokens <- strsplit(x, "[[:space:]-]+")[[1]]
+  tokens <- tokens[tokens != "" & tokens != "and"]
+
+  sign <- 1
+  if (length(tokens) > 0 && tokens[1] %in% c("minus", "negative")) {
+    sign <- -1
+    tokens <- tokens[-1]
+  } else if (length(tokens) > 0 && tokens[1] %in% c("plus", "positive")) {
+    tokens <- tokens[-1]
+  }
+  if (length(tokens) == 0) return(NA_real_)
+
+  total <- 0
+  current <- 0
+  decimals <- character(0)
+  in_decimal <- FALSE
+  for (w in tokens) {
+    if (in_decimal) {
+      if (w %in% names(small) && small[[w]] < 10) {
+        decimals <- c(decimals, small[[w]])
+      } else {
+        return(NA_real_)
+      }
+    } else if (w %in% names(small)) {
+      current <- current + small[[w]]
+    } else if (w %in% names(tens)) {
+      current <- current + tens[[w]]
+    } else if (w == "hundred") {
+      current <- max(current, 1) * 100
+    } else if (w == "thousand") {
+      total <- total + max(current, 1) * 1000
+      current <- 0
+    } else if (w == "point") {
+      in_decimal <- TRUE
+    } else {
+      return(NA_real_)  # 知らない単語があれば数値ではない
+    }
+  }
+
+  value <- total + current
+  if (length(decimals) > 0) {
+    value <- as.numeric(paste0(value, ".", paste(decimals, collapse = "")))
+  }
+  sign * value
+}
+
+words_to_number("one hundred ten")
+words_to_number("hundred and five")
+words_to_number("negative twenty point five")
+```
+
+あとは `parse_number()` を「数字として読めなければ英単語として読む」ように差し替えるだけです。`parse_temperature()` は呼び出し時に `parse_number()` を探すので、チャレンジのコードはそのまま使えます。
+
+```{r challenge-plus}
+parse_number <- function(x) {
+  if (grepl("^[-+]?[0-9]+(\\.[0-9]+)?$", x)) as.numeric(x) else words_to_number(x)
+}
+
+inputs_plus <- c("sixty eight °F", "sixty five degrees Fahrenheit",
+                 "hundred and five °F", "one hundred ten °F",
+                 "minus ten °C", "negative ten℃", "68°F", "unknown")
+invisible(lapply(inputs_plus, convert_temperature))
+```
+
+## データ分析：ニューヨークの気温を摂氏で見る
+
+ここからは課題の範囲外です。作った温度変換を実データに使ってみます。
+R に最初から入っているデータセット `airquality` は、1973 年 5〜9 月のニューヨークの日ごとの大気データ（153 日分）で、日最高気温 `Temp`（ラガーディア空港）が **華氏** で記録されています。以下の「気温」はすべてこの日最高気温です。
+
+```{r aq-load}
+aq <- airquality
+aq$Date <- as.Date(sprintf("1973-%02d-%02d", aq$Month, aq$Day))
+str(aq)
+```
+
+### 華氏 → 摂氏（ベクトル化）
+
+プログラム2の計算式は、R ではベクトルにそのまま使えます。Python のようにループやリスト内包表記を書く必要はありません。
+
+```{r aq-convert}
+f_to_c_value <- function(temp_f) (temp_f - 32) * 5 / 9
+
+aq$TempC <- round(f_to_c_value(aq$Temp), 1)
+head(aq[, c("Date", "Temp", "TempC")])
+```
+
+チャレンジで作ったパーサーの確認にも使えます。数値を `"67°F"` のような文字列に戻してから `parse_temperature()` で読み直し、153 件すべてが元の値と単位に戻るかを調べます。
+
+```{r aq-parser-check}
+strings <- paste0(aq$Temp, "°F")
+parsed <- lapply(strings, parse_temperature)
+all(vapply(parsed, function(p) p$value, numeric(1)) == aq$Temp &
+    vapply(parsed, function(p) p$unit, character(1)) == "F")
+```
+
+### 月ごとの要約
+
+```{r aq-summary}
+month_names <- c("5" = "5月", "6" = "6月", "7" = "7月", "8" = "8月", "9" = "9月")
+
+monthly <- do.call(rbind, lapply(split(aq$TempC, aq$Month), function(x) {
+  data.frame(日数 = length(x), 平均 = mean(x), 最低 = min(x), 最高 = max(x))
+}))
+monthly <- cbind(月 = month_names[rownames(monthly)], monthly)
+rownames(monthly) <- NULL
+knitr::kable(monthly, digits = 1, caption = "月ごとの気温（°C）")
+```
+
+7 月と 8 月が最も暑く、平均は約 29 °C です。5 月は平均約 19 °C で、5 月から 7 月にかけて約 10 °C 上がっています。
+
+いちばん暑かった 5 日間です。
+
+```{r aq-hottest}
+hottest <- aq[order(-aq$TempC), c("Date", "Temp", "TempC")][1:5, ]
+names(hottest) <- c("日付", "華氏 (°F)", "摂氏 (°C)")
+knitr::kable(hottest, row.names = FALSE)
+```
+
+### 日ごとの気温の推移
+
+（グラフ内の文字は、PDF 出力でもフォントの問題が起きないよう英語にしています。）
+
+```{r aq-daily, fig.width=8, fig.height=4}
+par(mar = c(4, 4, 3, 1), las = 1, bty = "l")
+plot(aq$Date, aq$TempC, type = "n",
+     main = "Daily maximum temperature, New York, May-Sep 1973",
+     xlab = "", ylab = "Temperature (°C)")
+abline(h = pretty(aq$TempC), col = "#e5e5e5")
+lines(aq$Date, aq$TempC, col = "#257de0", lwd = 2)
+```
+
+### 気温とオゾン濃度の関係
+
+`Ozone`（オゾン濃度, ppb）には欠測があるので、両方そろっている日だけを使います。
+
+```{r aq-ozone, fig.width=6, fig.height=4.5}
+ok <- complete.cases(aq$Ozone, aq$TempC)
+fit <- lm(Ozone ~ TempC, data = aq[ok, ])
+r <- cor(aq$TempC[ok], aq$Ozone[ok])
+
+par(mar = c(4, 4, 3, 1), las = 1, bty = "l")
+plot(aq$TempC[ok], aq$Ozone[ok], pch = 16, col = "#257de0",
+     main = "Ozone vs. temperature, New York, May-Sep 1973",
+     xlab = "Temperature (°C)", ylab = "Ozone (ppb)")
+abline(fit, col = "#666666", lwd = 2)
+
+cat(sprintf("使用した日数: %d 日\n相関係数 r = %.2f\n気温 1 °C あたりのオゾン増加: %.1f ppb\n",
+            sum(ok), r, coef(fit)[["TempC"]]))
+```
+
+気温とオゾン濃度には強い正の相関があります。暑い日ほどオゾン濃度が高く、気温が 1 °C 上がるごとに約 4 ppb 増えています。ただしこれは相関であり、気温だけが原因とは言えません（日射量や風速も影響します）。
+
+## まとめ
+
+Python と R の対応は次のとおりです。
+
+| Python | R |
+|---|---|
+| `print(a, b)` | `cat(a, b, "\n")` |
+| `input()` | `readline()` |
+| `float(s)` | `as.numeric(s)` |
+| `x = 1` | `x <- 1` |
+| `s.lower()` | `tolower(s)` |
+| `s.replace(a, b)` | `gsub(a, b, s)` |
+| `s.split()` | `strsplit(s, " ")[[1]]` |
+| `try` / `except ValueError` | `tryCatch()`、または `NA` かどうかの確認 |
+| `def f(x):` | `f <- function(x) { }` |
+| `[f(x) for x in xs]` | `f(xs)`（ベクトル化） |

@@ -1,0 +1,568 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{248,248,248}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.94,0.16,0.16}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.64,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  pdftitle={DSCI 510 Homework Week 1 を R で書き直す},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{DSCI 510 Homework Week 1 を R で書き直す}
+\author{}
+\date{\vspace{-2.5em}}
+
+\begin{document}
+\maketitle
+
+{
+\setcounter{tocdepth}{2}
+\tableofcontents
+}
+\subsection{はじめに}\label{ux306fux3058ux3081ux306b}
+
+USC の DSCI 510（Spring 2026）Homework Week 1 は、Python と Jupyter
+Notebook で 3 つの小さなプログラムを書く課題です。
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Hello, world!
+\item
+  華氏 → 摂氏の温度変換
+\item
+  摂氏 → 華氏の温度変換（自分で書く）
+\item
+  （任意）チャレンジ：いろいろな書式の入力を受け付ける双方向の温度変換
+\item
+  （任意）チャレンジプラス：\texttt{sixty\ eight\ °F}
+  のような英単語の数値も受け付ける
+\end{enumerate}
+
+この記事では、Python で書いた解答をすべて \textbf{R（base R のみ）}
+で書き直します。
+元の課題はキーボード入力（\texttt{input()}）を使いますが、R Markdown は
+knit 中に入力を待てないため、入力は関数の引数として渡します。
+
+\subsection{プログラム1：Hello,
+world!}\label{ux30d7ux30edux30b0ux30e9ux30e01hello-world}
+
+定番の一行プログラムです。
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cat}\NormalTok{(}\StringTok{"Hello, world!}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Hello, world!
+\end{verbatim}
+
+\begin{itemize}
+\tightlist
+\item
+  Python の \texttt{print()}
+  は引数を空白区切りで出力し、最後に改行します。R で同じ動きをするのは
+  \texttt{cat()} で、改行は \texttt{"\textbackslash{}n"}
+  として明示します。
+\item
+  R の \texttt{print()} は \texttt{{[}1{]}\ "Hello,\ world!"}
+  のように、ベクトルの添字と引用符つきで表示します。
+\item
+  引用符で囲んだ文字列はそのままの文字として扱われます。\texttt{"name"}
+  は文字列、\texttt{name} は変数です。
+\end{itemize}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{name }\OtherTok{\textless{}{-}} \StringTok{"Tommy Trojan"}  \CommentTok{\# 変数 name に Tommy Trojan を代入}
+\FunctionTok{cat}\NormalTok{(}\StringTok{"Hello"}\NormalTok{, }\StringTok{"name"}\NormalTok{, }\StringTok{"}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)  }\CommentTok{\# Hello name}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Hello name 
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cat}\NormalTok{(}\StringTok{"Hello"}\NormalTok{, name, }\StringTok{"}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)    }\CommentTok{\# Hello Tommy Trojan}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Hello Tommy Trojan 
+\end{verbatim}
+
+\subsection{プログラム2：華氏 →
+摂氏}\label{ux30d7ux30edux30b0ux30e9ux30e02ux83efux6c0f-ux6442ux6c0f}
+
+元の Python コードは次のとおりです。
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\BuiltInTok{print}\NormalTok{(}\StringTok{"Enter temperature in Fahrenheit:"}\NormalTok{)}
+\NormalTok{temp\_f }\OperatorTok{=} \BuiltInTok{float}\NormalTok{(}\BuiltInTok{input}\NormalTok{())}
+\NormalTok{temp\_c }\OperatorTok{=}\NormalTok{ (temp\_f }\OperatorTok{{-}} \DecValTok{32}\NormalTok{) }\OperatorTok{*} \DecValTok{5} \OperatorTok{/} \DecValTok{9}
+\BuiltInTok{print}\NormalTok{(temp\_f, }\StringTok{"degrees Fahrenheit ="}\NormalTok{, temp\_c, }\StringTok{"degrees Celsius"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+R で対話的に書くとこうなります（RStudio のコンソールでは動きますが、knit
+中は入力を待てないので \texttt{eval=FALSE} にしています）。
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cat}\NormalTok{(}\StringTok{"Enter temperature in Fahrenheit:}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\NormalTok{temp\_f }\OtherTok{\textless{}{-}} \FunctionTok{as.numeric}\NormalTok{(}\FunctionTok{readline}\NormalTok{())}
+\NormalTok{temp\_c }\OtherTok{\textless{}{-}}\NormalTok{ (temp\_f }\SpecialCharTok{{-}} \DecValTok{32}\NormalTok{) }\SpecialCharTok{*} \DecValTok{5} \SpecialCharTok{/} \DecValTok{9}
+\FunctionTok{cat}\NormalTok{(temp\_f, }\StringTok{"degrees Fahrenheit ="}\NormalTok{, temp\_c, }\StringTok{"degrees Celsius}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+knit できるように、入力を引数で受け取る関数にします。Python の float
+表示（\texttt{68.0}）に合わせるため、\texttt{format(x,\ nsmall\ =\ 1)}
+を使っています。
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{f\_to\_c }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(temp\_f) \{}
+\NormalTok{  temp\_c }\OtherTok{\textless{}{-}}\NormalTok{ (temp\_f }\SpecialCharTok{{-}} \DecValTok{32}\NormalTok{) }\SpecialCharTok{*} \DecValTok{5} \SpecialCharTok{/} \DecValTok{9}
+  \FunctionTok{cat}\NormalTok{(}\FunctionTok{format}\NormalTok{(temp\_f, }\AttributeTok{nsmall =} \DecValTok{1}\NormalTok{), }\StringTok{"degrees Fahrenheit ="}\NormalTok{,}
+      \FunctionTok{format}\NormalTok{(temp\_c, }\AttributeTok{nsmall =} \DecValTok{1}\NormalTok{), }\StringTok{"degrees Celsius}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\NormalTok{\}}
+
+\FunctionTok{f\_to\_c}\NormalTok{(}\DecValTok{68}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+68.0 degrees Fahrenheit = 20.0 degrees Celsius
+\end{verbatim}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{input()} → \texttt{readline()}：キーボードから文字列を 1
+  行読み込みます。
+\item
+  \texttt{float()} →
+  \texttt{as.numeric()}：文字列を数値に変換し、計算に使えるようにします。
+\item
+  代入（R では
+  \texttt{\textless{}-}）は、まず右辺を計算し、その結果を左辺の変数に入れます。数学の等号ではありません。等しいかどうかの比較は
+  \texttt{==} です。
+\end{itemize}
+
+\subsection{プログラム3：摂氏 → 華氏
+{[}10点{]}}\label{ux30d7ux30edux30b0ux30e9ux30e03ux6442ux6c0f-ux83efux6c0f-10ux70b9}
+
+プログラム2を逆向きにしたものです。
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{c\_to\_f }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(temp\_c) \{}
+\NormalTok{  temp\_f }\OtherTok{\textless{}{-}}\NormalTok{ temp\_c }\SpecialCharTok{*} \DecValTok{9} \SpecialCharTok{/} \DecValTok{5} \SpecialCharTok{+} \DecValTok{32}
+  \FunctionTok{cat}\NormalTok{(}\FunctionTok{format}\NormalTok{(temp\_c, }\AttributeTok{nsmall =} \DecValTok{1}\NormalTok{), }\StringTok{"degrees Celsius ="}\NormalTok{,}
+      \FunctionTok{format}\NormalTok{(temp\_f, }\AttributeTok{nsmall =} \DecValTok{1}\NormalTok{), }\StringTok{"degrees Fahrenheit}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\NormalTok{\}}
+
+\FunctionTok{c\_to\_f}\NormalTok{(}\DecValTok{20}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+20.0 degrees Celsius = 68.0 degrees Fahrenheit
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{c\_to\_f}\NormalTok{(}\SpecialCharTok{{-}}\DecValTok{10}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+-10.0 degrees Celsius = 14.0 degrees Fahrenheit
+\end{verbatim}
+
+\subsection{チャレンジ：双方向の柔軟な変換
+{[}+3点{]}}\label{ux30c1ux30e3ux30ecux30f3ux30b8ux53ccux65b9ux5411ux306eux67d4ux8edfux306aux5909ux63db-3ux70b9}
+
+\texttt{68°F}、\texttt{68℉}、\texttt{68F}、\texttt{68\ F}、\texttt{68\ degrees\ Fahrenheit}、\texttt{36}、\texttt{-10°C}、\texttt{−10℃}
+のような入力を受け付け、どちらの方向にも変換します。注意点は 2 つです。
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{68°F}（\texttt{°} + \texttt{F}）と \texttt{68℉}（1 文字の
+  U+2109）は見た目が似ていても別の文字です。
+\item
+  マイナス記号も、ASCII の \texttt{-} と Unicode の
+  \texttt{−}（U+2212）の両方がありえます。
+\end{itemize}
+
+方針は「まず入力を正規化し、末尾の単位（\texttt{c} /
+\texttt{f}）と数値部分に分ける」です。
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# 入力を "数値 単位" の形にそろえる}
+\NormalTok{normalize\_input }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(s) \{}
+\NormalTok{  s }\OtherTok{\textless{}{-}} \FunctionTok{tolower}\NormalTok{(s)}
+\NormalTok{  s }\OtherTok{\textless{}{-}} \FunctionTok{gsub}\NormalTok{(}\StringTok{"[−–—－]"}\NormalTok{, }\StringTok{"{-}"}\NormalTok{, s)  }\CommentTok{\# − – — － を ASCII の {-} に}
+\NormalTok{  s }\OtherTok{\textless{}{-}} \FunctionTok{gsub}\NormalTok{(}\StringTok{"℃"}\NormalTok{, }\StringTok{" c"}\NormalTok{, s)                      }\CommentTok{\# ℃}
+\NormalTok{  s }\OtherTok{\textless{}{-}} \FunctionTok{gsub}\NormalTok{(}\StringTok{"℉"}\NormalTok{, }\StringTok{" f"}\NormalTok{, s)                      }\CommentTok{\# ℉}
+\NormalTok{  s }\OtherTok{\textless{}{-}} \FunctionTok{gsub}\NormalTok{(}\StringTok{"[°º]"}\NormalTok{, }\StringTok{" "}\NormalTok{, s)               }\CommentTok{\# ° º}
+\NormalTok{  s }\OtherTok{\textless{}{-}} \FunctionTok{gsub}\NormalTok{(}\StringTok{"}\SpecialCharTok{\textbackslash{}\textbackslash{}}\StringTok{bdegrees?}\SpecialCharTok{\textbackslash{}\textbackslash{}}\StringTok{b"}\NormalTok{, }\StringTok{" "}\NormalTok{, s, }\AttributeTok{perl =} \ConstantTok{TRUE}\NormalTok{)}
+\NormalTok{  s }\OtherTok{\textless{}{-}} \FunctionTok{gsub}\NormalTok{(}\StringTok{"celsius|centigrade"}\NormalTok{, }\StringTok{" c"}\NormalTok{, s)}
+\NormalTok{  s }\OtherTok{\textless{}{-}} \FunctionTok{gsub}\NormalTok{(}\StringTok{"fahrenheit"}\NormalTok{, }\StringTok{" f"}\NormalTok{, s)}
+\NormalTok{  s }\OtherTok{\textless{}{-}} \FunctionTok{gsub}\NormalTok{(}\StringTok{"([0{-}9])([cf])}\SpecialCharTok{\textbackslash{}\textbackslash{}}\StringTok{b"}\NormalTok{, }\StringTok{"}\SpecialCharTok{\textbackslash{}\textbackslash{}}\StringTok{1 }\SpecialCharTok{\textbackslash{}\textbackslash{}}\StringTok{2"}\NormalTok{, s, }\AttributeTok{perl =} \ConstantTok{TRUE}\NormalTok{)  }\CommentTok{\# 68f {-}\textgreater{} 68 f}
+  \FunctionTok{trimws}\NormalTok{(}\FunctionTok{gsub}\NormalTok{(}\StringTok{"}\SpecialCharTok{\textbackslash{}\textbackslash{}}\StringTok{s+"}\NormalTok{, }\StringTok{" "}\NormalTok{, s))}
+\NormalTok{\}}
+
+\CommentTok{\# 数値部分の解釈（チャレンジプラスで差し替えます）}
+\NormalTok{parse\_number }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(x) \{}
+  \ControlFlowTok{if}\NormalTok{ (}\FunctionTok{grepl}\NormalTok{(}\StringTok{"\^{}[{-}+]?[0{-}9]+(}\SpecialCharTok{\textbackslash{}\textbackslash{}}\StringTok{.[0{-}9]+)?$"}\NormalTok{, x)) }\FunctionTok{as.numeric}\NormalTok{(x) }\ControlFlowTok{else} \ConstantTok{NA\_real\_}
+\NormalTok{\}}
+
+\CommentTok{\# list(value = 数値, unit = "C" / "F" / NA) を返す}
+\NormalTok{parse\_temperature }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(s) \{}
+\NormalTok{  tokens }\OtherTok{\textless{}{-}} \FunctionTok{strsplit}\NormalTok{(}\FunctionTok{normalize\_input}\NormalTok{(s), }\StringTok{" "}\NormalTok{, }\AttributeTok{fixed =} \ConstantTok{TRUE}\NormalTok{)[[}\DecValTok{1}\NormalTok{]]}
+\NormalTok{  unit }\OtherTok{\textless{}{-}} \ConstantTok{NA\_character\_}
+  \ControlFlowTok{if}\NormalTok{ (}\FunctionTok{length}\NormalTok{(tokens) }\SpecialCharTok{\textgreater{}} \DecValTok{0} \SpecialCharTok{\&\&} \FunctionTok{tail}\NormalTok{(tokens, }\DecValTok{1}\NormalTok{) }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\StringTok{"c"}\NormalTok{, }\StringTok{"f"}\NormalTok{)) \{}
+\NormalTok{    unit }\OtherTok{\textless{}{-}} \FunctionTok{toupper}\NormalTok{(}\FunctionTok{tail}\NormalTok{(tokens, }\DecValTok{1}\NormalTok{))}
+\NormalTok{    tokens }\OtherTok{\textless{}{-}} \FunctionTok{head}\NormalTok{(tokens, }\SpecialCharTok{{-}}\DecValTok{1}\NormalTok{)}
+\NormalTok{  \}}
+  \FunctionTok{list}\NormalTok{(}\AttributeTok{value =} \FunctionTok{parse\_number}\NormalTok{(}\FunctionTok{paste}\NormalTok{(tokens, }\AttributeTok{collapse =} \StringTok{" "}\NormalTok{)), }\AttributeTok{unit =}\NormalTok{ unit)}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+変換と出力の部分です。単位がない場合（\texttt{36}
+など）はどちらの意味か分からないので、両方向の結果を表示します。温度として読めない入力（\texttt{unknown}
+など）には、入力例を添えたメッセージを返します。
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{fmt }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(x) }\FunctionTok{format}\NormalTok{(}\FunctionTok{round}\NormalTok{(x, }\DecValTok{1}\NormalTok{), }\AttributeTok{nsmall =} \DecValTok{1}\NormalTok{)}
+
+\NormalTok{convert\_temperature }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(s) \{}
+\NormalTok{  p }\OtherTok{\textless{}{-}} \FunctionTok{parse\_temperature}\NormalTok{(s)}
+\NormalTok{  label }\OtherTok{\textless{}{-}} \FunctionTok{format}\NormalTok{(}\FunctionTok{paste0}\NormalTok{(}\StringTok{\textquotesingle{}"\textquotesingle{}}\NormalTok{, s, }\StringTok{\textquotesingle{}"\textquotesingle{}}\NormalTok{), }\AttributeTok{width =} \DecValTok{32}\NormalTok{)}
+  \ControlFlowTok{if}\NormalTok{ (}\FunctionTok{is.na}\NormalTok{(p}\SpecialCharTok{$}\NormalTok{value)) \{}
+\NormalTok{    msg }\OtherTok{\textless{}{-}} \StringTok{"温度として解釈できません（例: 68°F, {-}10℃, sixty eight °F）"}
+\NormalTok{  \} }\ControlFlowTok{else} \ControlFlowTok{if}\NormalTok{ (}\FunctionTok{is.na}\NormalTok{(p}\SpecialCharTok{$}\NormalTok{unit)) \{}
+\NormalTok{    msg }\OtherTok{\textless{}{-}} \FunctionTok{sprintf}\NormalTok{(}\StringTok{"単位がありません: \%s °C = \%s °F / \%s °F = \%s °C"}\NormalTok{,}
+                   \FunctionTok{fmt}\NormalTok{(p}\SpecialCharTok{$}\NormalTok{value), }\FunctionTok{fmt}\NormalTok{(p}\SpecialCharTok{$}\NormalTok{value }\SpecialCharTok{*} \DecValTok{9} \SpecialCharTok{/} \DecValTok{5} \SpecialCharTok{+} \DecValTok{32}\NormalTok{),}
+                   \FunctionTok{fmt}\NormalTok{(p}\SpecialCharTok{$}\NormalTok{value), }\FunctionTok{fmt}\NormalTok{((p}\SpecialCharTok{$}\NormalTok{value }\SpecialCharTok{{-}} \DecValTok{32}\NormalTok{) }\SpecialCharTok{*} \DecValTok{5} \SpecialCharTok{/} \DecValTok{9}\NormalTok{))}
+\NormalTok{  \} }\ControlFlowTok{else} \ControlFlowTok{if}\NormalTok{ (p}\SpecialCharTok{$}\NormalTok{unit }\SpecialCharTok{==} \StringTok{"C"}\NormalTok{) \{}
+\NormalTok{    msg }\OtherTok{\textless{}{-}} \FunctionTok{sprintf}\NormalTok{(}\StringTok{"\%s °C = \%s °F"}\NormalTok{, }\FunctionTok{fmt}\NormalTok{(p}\SpecialCharTok{$}\NormalTok{value), }\FunctionTok{fmt}\NormalTok{(p}\SpecialCharTok{$}\NormalTok{value }\SpecialCharTok{*} \DecValTok{9} \SpecialCharTok{/} \DecValTok{5} \SpecialCharTok{+} \DecValTok{32}\NormalTok{))}
+\NormalTok{  \} }\ControlFlowTok{else}\NormalTok{ \{}
+\NormalTok{    msg }\OtherTok{\textless{}{-}} \FunctionTok{sprintf}\NormalTok{(}\StringTok{"\%s °F = \%s °C"}\NormalTok{, }\FunctionTok{fmt}\NormalTok{(p}\SpecialCharTok{$}\NormalTok{value), }\FunctionTok{fmt}\NormalTok{((p}\SpecialCharTok{$}\NormalTok{value }\SpecialCharTok{{-}} \DecValTok{32}\NormalTok{) }\SpecialCharTok{*} \DecValTok{5} \SpecialCharTok{/} \DecValTok{9}\NormalTok{))}
+\NormalTok{  \}}
+  \FunctionTok{cat}\NormalTok{(label, }\StringTok{"→"}\NormalTok{, msg, }\StringTok{"}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\NormalTok{\}}
+
+\NormalTok{inputs }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}\StringTok{"68°F"}\NormalTok{, }\StringTok{"68℉"}\NormalTok{, }\StringTok{"68F"}\NormalTok{, }\StringTok{"68 F"}\NormalTok{, }\StringTok{"68 degrees Fahrenheit"}\NormalTok{, }\StringTok{"68 f"}\NormalTok{,}
+            \StringTok{"36"}\NormalTok{, }\StringTok{"{-}10°C"}\NormalTok{, }\StringTok{"−10℃"}\NormalTok{, }\StringTok{"unknown"}\NormalTok{)}
+\FunctionTok{invisible}\NormalTok{(}\FunctionTok{lapply}\NormalTok{(inputs, convert\_temperature))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+"68°F"                           → 68.0 °F = 20.0 °C 
+"68℉"                            → 68.0 °F = 20.0 °C 
+"68F"                            → 68.0 °F = 20.0 °C 
+"68 F"                           → 68.0 °F = 20.0 °C 
+"68 degrees Fahrenheit"          → 68.0 °F = 20.0 °C 
+"68 f"                           → 68.0 °F = 20.0 °C 
+"36"                             → 単位がありません: 36.0 °C = 96.8 °F / 36.0 °F = 2.2 °C 
+"-10°C"                          → -10.0 °C = 14.0 °F 
+"−10℃"                           → -10.0 °C = 14.0 °F 
+"unknown"                        → 温度として解釈できません（例: 68°F, -10℃, sixty eight °F） 
+\end{verbatim}
+
+\subsection{チャレンジプラス：英単語の数値変換
+{[}+3+2点{]}}\label{ux30c1ux30e3ux30ecux30f3ux30b8ux30d7ux30e9ux30b9ux82f1ux5358ux8a9eux306eux6570ux5024ux5909ux63db-32ux70b9}
+
+\texttt{sixty\ eight\ °F}、\texttt{hundred\ and\ five\ °F}、\texttt{minus\ ten\ °C}、\texttt{negative\ ten℃}
+のように、数値が英単語で書かれた入力にも対応します。
+
+Python 版ではリストの添字を前後に見比べて桁を組み立てていましたが、R
+版では \textbf{単語を左から読み、値を足したり掛けたりしていく}
+素直な方法にしました。
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{one}〜\texttt{nineteen}、\texttt{twenty}〜\texttt{ninety}：現在の値に足す
+\item
+  \texttt{hundred}：現在の値を 100 倍する（前に何もなければ 100）
+\item
+  \texttt{thousand}：ここまでの値を 1000 倍して確定する
+\item
+  \texttt{and}：無視する
+\item
+  \texttt{minus} / \texttt{negative}：符号を反転する
+\item
+  \texttt{point}：それ以降を小数点以下の桁として読む
+\end{itemize}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{words\_to\_number }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(x) \{}
+\NormalTok{  small }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}\AttributeTok{zero =} \DecValTok{0}\NormalTok{, }\AttributeTok{one =} \DecValTok{1}\NormalTok{, }\AttributeTok{two =} \DecValTok{2}\NormalTok{, }\AttributeTok{three =} \DecValTok{3}\NormalTok{, }\AttributeTok{four =} \DecValTok{4}\NormalTok{, }\AttributeTok{five =} \DecValTok{5}\NormalTok{,}
+             \AttributeTok{six =} \DecValTok{6}\NormalTok{, }\AttributeTok{seven =} \DecValTok{7}\NormalTok{, }\AttributeTok{eight =} \DecValTok{8}\NormalTok{, }\AttributeTok{nine =} \DecValTok{9}\NormalTok{, }\AttributeTok{ten =} \DecValTok{10}\NormalTok{,}
+             \AttributeTok{eleven =} \DecValTok{11}\NormalTok{, }\AttributeTok{twelve =} \DecValTok{12}\NormalTok{, }\AttributeTok{thirteen =} \DecValTok{13}\NormalTok{, }\AttributeTok{fourteen =} \DecValTok{14}\NormalTok{,}
+             \AttributeTok{fifteen =} \DecValTok{15}\NormalTok{, }\AttributeTok{sixteen =} \DecValTok{16}\NormalTok{, }\AttributeTok{seventeen =} \DecValTok{17}\NormalTok{, }\AttributeTok{eighteen =} \DecValTok{18}\NormalTok{,}
+             \AttributeTok{nineteen =} \DecValTok{19}\NormalTok{)}
+\NormalTok{  tens }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}\AttributeTok{twenty =} \DecValTok{20}\NormalTok{, }\AttributeTok{thirty =} \DecValTok{30}\NormalTok{, }\AttributeTok{forty =} \DecValTok{40}\NormalTok{, }\AttributeTok{fifty =} \DecValTok{50}\NormalTok{,}
+            \AttributeTok{sixty =} \DecValTok{60}\NormalTok{, }\AttributeTok{seventy =} \DecValTok{70}\NormalTok{, }\AttributeTok{eighty =} \DecValTok{80}\NormalTok{, }\AttributeTok{ninety =} \DecValTok{90}\NormalTok{)}
+
+\NormalTok{  tokens }\OtherTok{\textless{}{-}} \FunctionTok{strsplit}\NormalTok{(x, }\StringTok{"[[:space:]{-}]+"}\NormalTok{)[[}\DecValTok{1}\NormalTok{]]}
+\NormalTok{  tokens }\OtherTok{\textless{}{-}}\NormalTok{ tokens[tokens }\SpecialCharTok{!=} \StringTok{""} \SpecialCharTok{\&}\NormalTok{ tokens }\SpecialCharTok{!=} \StringTok{"and"}\NormalTok{]}
+
+\NormalTok{  sign }\OtherTok{\textless{}{-}} \DecValTok{1}
+  \ControlFlowTok{if}\NormalTok{ (}\FunctionTok{length}\NormalTok{(tokens) }\SpecialCharTok{\textgreater{}} \DecValTok{0} \SpecialCharTok{\&\&}\NormalTok{ tokens[}\DecValTok{1}\NormalTok{] }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\StringTok{"minus"}\NormalTok{, }\StringTok{"negative"}\NormalTok{)) \{}
+\NormalTok{    sign }\OtherTok{\textless{}{-}} \SpecialCharTok{{-}}\DecValTok{1}
+\NormalTok{    tokens }\OtherTok{\textless{}{-}}\NormalTok{ tokens[}\SpecialCharTok{{-}}\DecValTok{1}\NormalTok{]}
+\NormalTok{  \} }\ControlFlowTok{else} \ControlFlowTok{if}\NormalTok{ (}\FunctionTok{length}\NormalTok{(tokens) }\SpecialCharTok{\textgreater{}} \DecValTok{0} \SpecialCharTok{\&\&}\NormalTok{ tokens[}\DecValTok{1}\NormalTok{] }\SpecialCharTok{\%in\%} \FunctionTok{c}\NormalTok{(}\StringTok{"plus"}\NormalTok{, }\StringTok{"positive"}\NormalTok{)) \{}
+\NormalTok{    tokens }\OtherTok{\textless{}{-}}\NormalTok{ tokens[}\SpecialCharTok{{-}}\DecValTok{1}\NormalTok{]}
+\NormalTok{  \}}
+  \ControlFlowTok{if}\NormalTok{ (}\FunctionTok{length}\NormalTok{(tokens) }\SpecialCharTok{==} \DecValTok{0}\NormalTok{) }\FunctionTok{return}\NormalTok{(}\ConstantTok{NA\_real\_}\NormalTok{)}
+
+\NormalTok{  total }\OtherTok{\textless{}{-}} \DecValTok{0}
+\NormalTok{  current }\OtherTok{\textless{}{-}} \DecValTok{0}
+\NormalTok{  decimals }\OtherTok{\textless{}{-}} \FunctionTok{character}\NormalTok{(}\DecValTok{0}\NormalTok{)}
+\NormalTok{  in\_decimal }\OtherTok{\textless{}{-}} \ConstantTok{FALSE}
+  \ControlFlowTok{for}\NormalTok{ (w }\ControlFlowTok{in}\NormalTok{ tokens) \{}
+    \ControlFlowTok{if}\NormalTok{ (in\_decimal) \{}
+      \ControlFlowTok{if}\NormalTok{ (w }\SpecialCharTok{\%in\%} \FunctionTok{names}\NormalTok{(small) }\SpecialCharTok{\&\&}\NormalTok{ small[[w]] }\SpecialCharTok{\textless{}} \DecValTok{10}\NormalTok{) \{}
+\NormalTok{        decimals }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(decimals, small[[w]])}
+\NormalTok{      \} }\ControlFlowTok{else}\NormalTok{ \{}
+        \FunctionTok{return}\NormalTok{(}\ConstantTok{NA\_real\_}\NormalTok{)}
+\NormalTok{      \}}
+\NormalTok{    \} }\ControlFlowTok{else} \ControlFlowTok{if}\NormalTok{ (w }\SpecialCharTok{\%in\%} \FunctionTok{names}\NormalTok{(small)) \{}
+\NormalTok{      current }\OtherTok{\textless{}{-}}\NormalTok{ current }\SpecialCharTok{+}\NormalTok{ small[[w]]}
+\NormalTok{    \} }\ControlFlowTok{else} \ControlFlowTok{if}\NormalTok{ (w }\SpecialCharTok{\%in\%} \FunctionTok{names}\NormalTok{(tens)) \{}
+\NormalTok{      current }\OtherTok{\textless{}{-}}\NormalTok{ current }\SpecialCharTok{+}\NormalTok{ tens[[w]]}
+\NormalTok{    \} }\ControlFlowTok{else} \ControlFlowTok{if}\NormalTok{ (w }\SpecialCharTok{==} \StringTok{"hundred"}\NormalTok{) \{}
+\NormalTok{      current }\OtherTok{\textless{}{-}} \FunctionTok{max}\NormalTok{(current, }\DecValTok{1}\NormalTok{) }\SpecialCharTok{*} \DecValTok{100}
+\NormalTok{    \} }\ControlFlowTok{else} \ControlFlowTok{if}\NormalTok{ (w }\SpecialCharTok{==} \StringTok{"thousand"}\NormalTok{) \{}
+\NormalTok{      total }\OtherTok{\textless{}{-}}\NormalTok{ total }\SpecialCharTok{+} \FunctionTok{max}\NormalTok{(current, }\DecValTok{1}\NormalTok{) }\SpecialCharTok{*} \DecValTok{1000}
+\NormalTok{      current }\OtherTok{\textless{}{-}} \DecValTok{0}
+\NormalTok{    \} }\ControlFlowTok{else} \ControlFlowTok{if}\NormalTok{ (w }\SpecialCharTok{==} \StringTok{"point"}\NormalTok{) \{}
+\NormalTok{      in\_decimal }\OtherTok{\textless{}{-}} \ConstantTok{TRUE}
+\NormalTok{    \} }\ControlFlowTok{else}\NormalTok{ \{}
+      \FunctionTok{return}\NormalTok{(}\ConstantTok{NA\_real\_}\NormalTok{)  }\CommentTok{\# 知らない単語があれば数値ではない}
+\NormalTok{    \}}
+\NormalTok{  \}}
+
+\NormalTok{  value }\OtherTok{\textless{}{-}}\NormalTok{ total }\SpecialCharTok{+}\NormalTok{ current}
+  \ControlFlowTok{if}\NormalTok{ (}\FunctionTok{length}\NormalTok{(decimals) }\SpecialCharTok{\textgreater{}} \DecValTok{0}\NormalTok{) \{}
+\NormalTok{    value }\OtherTok{\textless{}{-}} \FunctionTok{as.numeric}\NormalTok{(}\FunctionTok{paste0}\NormalTok{(value, }\StringTok{"."}\NormalTok{, }\FunctionTok{paste}\NormalTok{(decimals, }\AttributeTok{collapse =} \StringTok{""}\NormalTok{)))}
+\NormalTok{  \}}
+\NormalTok{  sign }\SpecialCharTok{*}\NormalTok{ value}
+\NormalTok{\}}
+
+\FunctionTok{words\_to\_number}\NormalTok{(}\StringTok{"one hundred ten"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 110
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{words\_to\_number}\NormalTok{(}\StringTok{"hundred and five"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 105
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{words\_to\_number}\NormalTok{(}\StringTok{"negative twenty point five"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] -20.5
+\end{verbatim}
+
+あとは \texttt{parse\_number()}
+を「数字として読めなければ英単語として読む」ように差し替えるだけです。\texttt{parse\_temperature()}
+は呼び出し時に \texttt{parse\_number()}
+を探すので、チャレンジのコードはそのまま使えます。
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{parse\_number }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(x) \{}
+  \ControlFlowTok{if}\NormalTok{ (}\FunctionTok{grepl}\NormalTok{(}\StringTok{"\^{}[{-}+]?[0{-}9]+(}\SpecialCharTok{\textbackslash{}\textbackslash{}}\StringTok{.[0{-}9]+)?$"}\NormalTok{, x)) }\FunctionTok{as.numeric}\NormalTok{(x) }\ControlFlowTok{else} \FunctionTok{words\_to\_number}\NormalTok{(x)}
+\NormalTok{\}}
+
+\NormalTok{inputs\_plus }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}\StringTok{"sixty eight °F"}\NormalTok{, }\StringTok{"sixty five degrees Fahrenheit"}\NormalTok{,}
+                 \StringTok{"hundred and five °F"}\NormalTok{, }\StringTok{"one hundred ten °F"}\NormalTok{,}
+                 \StringTok{"minus ten °C"}\NormalTok{, }\StringTok{"negative ten℃"}\NormalTok{, }\StringTok{"68°F"}\NormalTok{, }\StringTok{"unknown"}\NormalTok{)}
+\FunctionTok{invisible}\NormalTok{(}\FunctionTok{lapply}\NormalTok{(inputs\_plus, convert\_temperature))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+"sixty eight °F"                 → 68.0 °F = 20.0 °C 
+"sixty five degrees Fahrenheit"  → 65.0 °F = 18.3 °C 
+"hundred and five °F"            → 105.0 °F = 40.6 °C 
+"one hundred ten °F"             → 110.0 °F = 43.3 °C 
+"minus ten °C"                   → -10.0 °C = 14.0 °F 
+"negative ten℃"                  → -10.0 °C = 14.0 °F 
+"68°F"                           → 68.0 °F = 20.0 °C 
+"unknown"                        → 温度として解釈できません（例: 68°F, -10℃, sixty eight °F） 
+\end{verbatim}
+
+\subsection{まとめ}\label{ux307eux3068ux3081}
+
+Python と R の対応は次のとおりです。
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Python
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+R
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{print(a,\ b)} & \texttt{cat(a,\ b,\ "\textbackslash{}n")} \\
+\texttt{input()} & \texttt{readline()} \\
+\texttt{float(s)} & \texttt{as.numeric(s)} \\
+\texttt{x\ =\ 1} & \texttt{x\ \textless{}-\ 1} \\
+\texttt{s.lower()} & \texttt{tolower(s)} \\
+\texttt{s.replace(a,\ b)} & \texttt{gsub(a,\ b,\ s)} \\
+\texttt{s.split()} & \texttt{strsplit(s,\ "\ "){[}{[}1{]}{]}} \\
+\texttt{try} / \texttt{except\ ValueError} & \texttt{tryCatch()}、または
+\texttt{NA} かどうかの確認 \\
+\texttt{def\ f(x):} & \texttt{f\ \textless{}-\ function(x)\ \{\ \}} \\
+\end{longtable}
+}
+
+\end{document}
