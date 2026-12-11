@@ -8,7 +8,7 @@ output:
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(comment = "")
+knitr::opts_chunk$set(comment = "", python.reticulate = FALSE)
 ```
 
 ## はじめに
@@ -25,6 +25,11 @@ USC の DSCI 510（Spring 2026）Homework Week 1 は、Python と Jupyter Notebo
 
 この記事では、Python で書いた解答をすべて **R（base R のみ）** で書き直します。
 元の課題はキーボード入力（`input()`）を使いますが、R Markdown は knit 中に入力を待てないため、入力は関数の引数として渡します。
+
+比較のため、各セクションには同じ処理の **Python 版** も並べています。Python のチャンクは knitr の python エンジンで実行されます（reticulate は使っていません）。
+
+- 実行には `python`（3 系）と、データ分析の部分では pandas / numpy が必要です。
+- Python のチャンクはそれぞれ別のプロセスで動くため、前のチャンクの変数は使えません。そのため、各 Python チャンクは必要な関数をすべて自分の中で定義しています。
 
 ## プログラム1：Hello, world!
 
@@ -43,6 +48,18 @@ name <- "Tommy Trojan"  # 変数 name に Tommy Trojan を代入
 cat("Hello", "name", "\n")  # Hello name
 cat("Hello", name, "\n")    # Hello Tommy Trojan
 ```
+
+**Python 版：**
+
+```{python hello-py}
+print("Hello, world!")
+
+name = "Tommy Trojan"  # 変数 name に Tommy Trojan を代入
+print("Hello", "name")  # Hello name
+print("Hello", name)    # Hello Tommy Trojan
+```
+
+Python の `print()` は最後に自動で改行しますが、R の `cat()` では `"\n"` が必要です。
 
 ## プログラム2：華氏 → 摂氏
 
@@ -76,6 +93,17 @@ f_to_c <- function(temp_f) {
 f_to_c(68)
 ```
 
+**Python 版：** 元のコードの `input()` を引数に置き換えただけのものです。`float()` で変換しているので、`format()` を使わなくても `68.0` と表示されます。
+
+```{python f-to-c-py}
+def f_to_c(text):
+    temp_f = float(text)
+    temp_c = (temp_f - 32) * 5 / 9
+    print(temp_f, "degrees Fahrenheit =", temp_c, "degrees Celsius")
+
+f_to_c("68")
+```
+
 - `input()` → `readline()`：キーボードから文字列を 1 行読み込みます。
 - `float()` → `as.numeric()`：文字列を数値に変換し、計算に使えるようにします。
 - 代入（R では `<-`）は、まず右辺を計算し、その結果を左辺の変数に入れます。数学の等号ではありません。等しいかどうかの比較は `==` です。
@@ -93,6 +121,18 @@ c_to_f <- function(temp_c) {
 
 c_to_f(20)
 c_to_f(-10)
+```
+
+**Python 版：**
+
+```{python c-to-f-py}
+def c_to_f(text):
+    temp_c = float(text)
+    temp_f = temp_c * 9 / 5 + 32
+    print(temp_c, "degrees Celsius =", temp_f, "degrees Fahrenheit")
+
+c_to_f("20")
+c_to_f("-10")
 ```
 
 ## チャレンジ：双方向の柔軟な変換 [+3点]
@@ -250,6 +290,113 @@ inputs_plus <- c("sixty eight °F", "sixty five degrees Fahrenheit",
 invisible(lapply(inputs_plus, convert_temperature))
 ```
 
+### Python 版（チャレンジ＋チャレンジプラス）
+
+上の R 版と同じアルゴリズムを Python で書いたものです。Python のチャンクは前のチャンクの関数を使えないため、チャレンジとチャレンジプラスをまとめて 1 つのチャンクにしています。
+
+```{python challenge-py}
+import re
+
+def normalize_input(s):
+    s = s.lower()
+    s = re.sub("[−–—－]", "-", s)      # − – — － を ASCII の - に
+    s = s.replace("℃", " c").replace("℉", " f")
+    s = re.sub("[°º]", " ", s)
+    s = re.sub(r"\bdegrees?\b", " ", s)
+    s = re.sub("celsius|centigrade", " c", s)
+    s = s.replace("fahrenheit", " f")
+    s = re.sub(r"([0-9])([cf])\b", r"\1 \2", s)  # 68f -> 68 f
+    return re.sub(r"\s+", " ", s).strip()
+
+SMALL = {w: i for i, w in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve "
+    "thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split())}
+TENS = {w: 10 * (i + 2) for i, w in enumerate(
+    "twenty thirty forty fifty sixty seventy eighty ninety".split())}
+
+def words_to_number(x):
+    tokens = [t for t in re.split(r"[\s-]+", x) if t not in ("", "and")]
+    sign = 1
+    if tokens and tokens[0] in ("minus", "negative"):
+        sign, tokens = -1, tokens[1:]
+    elif tokens and tokens[0] in ("plus", "positive"):
+        tokens = tokens[1:]
+    if not tokens:
+        return None
+
+    total = current = 0
+    decimals = []
+    in_decimal = False
+    for w in tokens:
+        if in_decimal:
+            if SMALL.get(w, 10) < 10:
+                decimals.append(str(SMALL[w]))
+            else:
+                return None
+        elif w in SMALL:
+            current += SMALL[w]
+        elif w in TENS:
+            current += TENS[w]
+        elif w == "hundred":
+            current = max(current, 1) * 100
+        elif w == "thousand":
+            total += max(current, 1) * 1000
+            current = 0
+        elif w == "point":
+            in_decimal = True
+        else:
+            return None  # 知らない単語があれば数値ではない
+
+    value = total + current
+    if decimals:
+        value = float(f"{value}.{''.join(decimals)}")
+    return sign * value
+
+def parse_number(x):
+    if re.fullmatch(r"[-+]?[0-9]+(\.[0-9]+)?", x):
+        return float(x)
+    return words_to_number(x)
+
+def parse_temperature(s):
+    tokens = normalize_input(s).split(" ")
+    unit = None
+    if tokens and tokens[-1] in ("c", "f"):
+        unit = tokens.pop().upper()
+    return parse_number(" ".join(tokens)), unit
+
+def fmt(x):
+    return f"{x:.1f}"
+
+def convert_temperature(s):
+    value, unit = parse_temperature(s)
+    label = f'"{s}"'.ljust(32)
+    if value is None:
+        msg = "温度として解釈できません（例: 68°F, -10℃, sixty eight °F）"
+    elif unit is None:
+        msg = (f"単位がありません: {fmt(value)} °C = {fmt(value * 9 / 5 + 32)} °F"
+               f" / {fmt(value)} °F = {fmt((value - 32) * 5 / 9)} °C")
+    elif unit == "C":
+        msg = f"{fmt(value)} °C = {fmt(value * 9 / 5 + 32)} °F"
+    else:
+        msg = f"{fmt(value)} °F = {fmt((value - 32) * 5 / 9)} °C"
+    print(label, "→", msg)
+
+inputs = ["68°F", "68℉", "68F", "68 F", "68 degrees Fahrenheit", "68 f",
+          "36", "-10°C", "−10℃", "unknown",
+          "sixty eight °F", "sixty five degrees Fahrenheit",
+          "hundred and five °F", "one hundred ten °F",
+          "minus ten °C", "negative ten℃"]
+for s in inputs:
+    convert_temperature(s)
+```
+
+R と Python の主な違いは次のとおりです。
+
+- 欠損値：R は `NA`、Python は `None` を返しています。
+- 辞書：R は名前付きベクトル（`small[["five"]]`）、Python は `dict`（`SMALL["five"]`）を使っています。
+- 文字列の整形：R は `sprintf()` / `format()`、Python は f-string を使っています。
+- 繰り返し：R は `lapply()`、Python は `for` 文を使っています。
+
 ## データ分析：ニューヨークの気温を摂氏で見る
 
 ここからは課題の範囲外です。作った温度変換を実データに使ってみます。
@@ -259,6 +406,11 @@ R に最初から入っているデータセット `airquality` は、1973 年 5
 aq <- airquality
 aq$Date <- as.Date(sprintf("1973-%02d-%02d", aq$Month, aq$Day))
 str(aq)
+
+# Python 版でも同じデータを使えるよう、一時ファイルに書き出して場所を環境変数で渡す
+aq_csv <- file.path(tempdir(), "airquality.csv")
+write.csv(airquality, aq_csv, row.names = FALSE)
+Sys.setenv(AQ_CSV = aq_csv)
 ```
 
 ### 華氏 → 摂氏（ベクトル化）
@@ -337,6 +489,45 @@ cat(sprintf("使用した日数: %d 日\n相関係数 r = %.2f\n気温 1 °C あ
 ```
 
 気温とオゾン濃度には強い正の相関があります。暑い日ほどオゾン濃度が高く、気温が 1 °C 上がるごとに約 4 ppb 増えています。ただしこれは相関であり、気温だけが原因とは言えません（日射量や風速も影響します）。
+
+### Python 版（pandas）
+
+同じ集計を pandas で行い、R 版と結果が一致することを確認します（グラフは R 版のみです）。
+
+```{python aq-py}
+import os
+import numpy as np
+import pandas as pd
+
+aq = pd.read_csv(os.environ["AQ_CSV"])
+aq["Date"] = pd.to_datetime(dict(year=1973, month=aq["Month"], day=aq["Day"]))
+aq["TempC"] = ((aq["Temp"] - 32) * 5 / 9).round(1)
+
+monthly = (aq.groupby("Month")["TempC"]
+             .agg(日数="count", 平均="mean", 最低="min", 最高="max")
+             .round(1))
+print(monthly, "\n")
+
+hottest = aq.nlargest(5, "TempC")[["Date", "Temp", "TempC"]]
+print(hottest.to_string(index=False), "\n")
+
+ok = aq.dropna(subset=["Ozone"])
+r = ok["TempC"].corr(ok["Ozone"])
+slope, intercept = np.polyfit(ok["TempC"], ok["Ozone"], 1)
+print(f"使用した日数: {len(ok)} 日")
+print(f"相関係数 r = {r:.2f}")
+print(f"気温 1 °C あたりのオゾン増加: {slope:.1f} ppb")
+```
+
+| 処理 | R | Python (pandas) |
+|---|---|---|
+| CSV 読み込み | `read.csv()` | `pd.read_csv()` |
+| 列の追加 | `aq$TempC <- ...` | `aq["TempC"] = ...` |
+| グループ集計 | `split()` + `lapply()`（または `aggregate()`） | `groupby().agg()` |
+| 上位 n 件 | `aq[order(-aq$TempC), ][1:5, ]` | `aq.nlargest(5, "TempC")` |
+| 欠測を除く | `complete.cases()` | `dropna()` |
+| 相関係数 | `cor()` | `Series.corr()` |
+| 回帰直線 | `lm()` | `np.polyfit()` |
 
 ## まとめ
 
